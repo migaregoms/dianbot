@@ -1,0 +1,63 @@
+# DianBOT
+
+Bot personal que revisa cada 5 minutos el [agendamiento de la DIAN](https://agendamiento.dian.gov.co/) y manda un correo apenas aparece cita para:
+
+**Persona natural → Videoatención → Devoluciones → "Solicitud de devolución y/o compensación de vehículos eléctricos o híbridos" (Bogotá).**
+
+## Qué hace
+
+- Abre la página con un navegador automático (Playwright + WebKit), hace los mismos clics que una persona y lee la lista de trámites que responde el sitio.
+- **Correo "HAY CITA"** cuando aparece el trámite de vehículos eléctricos o híbridos de Bogotá. Si se puede ver sin CAPTCHA, el correo trae hasta 3 fechas con cupo.
+- **Correo de respaldo** cuando aparece cualquier otro trámite en Videoatención → Devoluciones.
+- No repite avisos: avisa cuando un trámite aparece. Si desaparece y vuelve, avisa otra vez.
+- Si lleva **1 hora** sin poder revisar, avisa una vez. Cuando vuelve a funcionar, avisa también.
+- Los lunes desde las 7:00 a. m. (hora de Bogotá) manda un correo **"sigo activo"**.
+
+## Qué no hace
+
+- **No reserva la cita.** Eso se hace a mano, porque hay que radicar documentos.
+- **No toca el reCAPTCHA** del paso 3. Solo llega hasta el paso 2 para leer las fechas.
+- No vigila otras ciudades ni otros trámites.
+
+## Secretos
+
+En GitHub: *Settings → Secrets and variables → Actions*. Los correos y la contraseña van ahí, nunca en el código.
+
+| Secreto | Qué es |
+|---|---|
+| `GMAIL_USER` | Gmail que envía los avisos |
+| `GMAIL_APP_PASSWORD` | Contraseña de aplicación de ese Gmail (16 letras; los espacios se quitan solos) |
+| `EMAIL_TO` | Correo que recibe los avisos |
+
+## Probarlo a mano
+
+*Actions → vigilar → Run workflow → `prueba`*. El modo prueba vigila Videoatención → Aduanas → "Orientación general aduanera.", que hoy sí existe, y siempre manda un correo con asunto `[PRUEBA] …`. No toca el estado.
+
+Los otros modos: `normal` (lo mismo que hace el reloj cada 5 minutos) y `latido` (revisa y manda "sigo activo").
+
+## Pruebas locales
+
+```bash
+npm test                      # pruebas sin navegador
+DRY_RUN=1 npm run prueba      # visita real a la DIAN; imprime el correo en vez de enviarlo
+```
+
+Variables: `DRY_RUN=1` (no envía), `NAVEGADOR` (`webkit` por defecto o `chromium`), `ESTADO_PATH` (`estado/estado.json` por defecto). No pruebes la DIAN en bucle: deja al menos un minuto entre visitas.
+
+Cada revisión tarda entre 2 y 4 minutos porque el sitio es lento.
+
+## Ojo con el estado
+
+El bot guarda lo que vio en `estado/estado.json` y hace commits ahí cuando cambia. Antes de cambiar código, haz `git pull --rebase`.
+
+Las fallas de la DIAN no marcan la corrida en rojo, para no llenarte de correos de GitHub. Una corrida en rojo significa que no se pudo enviar un correo o que falta un secreto.
+
+## Plan B
+
+Si GitHub desactiva el workflow o la DIAN bloquea a GitHub, el mismo código corre en cualquier máquina con Node 20+ (por ejemplo, una VM gratis de Oracle Cloud):
+
+```bash
+npm ci && npx playwright install --with-deps webkit
+# en crontab, cada 5 minutos, con GMAIL_USER, GMAIL_APP_PASSWORD y EMAIL_TO en el entorno:
+*/5 * * * * cd /ruta/dianbot && node src/main.js --modo normal >> dianbot.log 2>&1
+```
