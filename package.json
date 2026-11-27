@@ -1,0 +1,18 @@
+{
+  "name": "dianbot",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Avisa por correo cuando la DIAN abre citas de devolución de IVA de vehículos eléctricos o híbridos en Bogotá.",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "test": "node --test",
+    "prueba": "node src/main.js --modo prueba"
+  },
+  "dependencies": {
+    "nodemailer": "^10.6.1",
+    "playwright": "1.65.1"
+  }
+}

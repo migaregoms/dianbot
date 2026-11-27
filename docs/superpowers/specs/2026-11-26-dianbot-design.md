@@ -188,3 +188,20 @@ El cuerpo lleva: nombres de trámites nuevos; fecha y hora si se obtuvo; enlace 
 - Pruebas unitarias sin navegador (normalización, clasificación, transiciones de estado, decisión de correos), con respuestas JSON de ejemplo.
 - Un modo local que imprima el correo en vez de enviarlo.
 - README en español, sin datos personales.
+
+## 11. Hallazgos (2026-11-27, Tarea 1)
+
+Hubo 11 visitas a la DIAN, con 60 s o más entre una y otra. Los fixtures quedaron en `test/fixtures/` y los tokens cifrados se cambiaron por `"X"`.
+
+**(a) Código de categoría en la petición.** La petición de `manejadorEncontroColas` termina el arreglo `respuestaBase.ObjetosEncontrados` con `…,"Nombre","<tipoCliente>","<categoría>","<tipoEspecialidad>"]`. Ejemplos: Devoluciones `"Nombre","1","13","2"]`, Aduanas `"Nombre","1","8","2"]`. Para sacar el código se usa la regex `/"Nombre","\d+","(\d+)","\d+"\]/`, y el código queda en el grupo 1.
+
+**(b) Respuesta vacía.** `{"d":"{\"Fuente\":null,\"Encontrado\":false,\"DetalleAdicional\":\"manejadorNoEncontroColas\",\"ObjetosEncontrados\":null,…,\"TotalObjetosEncontrados\":0}"}`. Con trámites, `DetalleAdicional` es `manejadorEncontroColas`, `Encontrado` es `true` y `ObjetosEncontrados[0]` es una lista de `{IdEspecialidad: número, CodigoEspecialidad, Nombre, Requisitos (HTML largo)}`. **El nombre puede traer un espacio al inicio**: `" Orientación general aduanera."`.
+
+**(c) Paso 2: se ve sin CAPTCHA, pero solo con fechas.**
+- **Por qué no avanzaba antes:** el botón Siguiente quedaba fuera de la pantalla (y = 1749 con un viewport de 1600) y el clic caía en el vacío. Hay que hacer `scrollIntoViewIfNeeded()` antes de `clickBox`.
+- **Flujo:** se elige el trámite con `selectOption`, se hace scroll y se pulsa `btnSiguiente`. El sitio llama a `ValidadorValidar` con `manejadorEncontroFechas`, y la respuesta trae `Encontrado: true` y `ObjetosEncontrados[0]`, una lista de fechas ISO disponibles. Ejemplo para Aduanas: `["2026-12-01T00:00:00Z","2026-12-07T00:00:00Z",…]`. Los elementos 1 y 2 son parámetros (días mínimos 0, máximos 31).
+- **Las fechas son días, no horas.** El correo puede decir "fechas con cupo: 1 dic, 7 dic…". En Videoatención no aparece selector de ciudad ni de sede.
+- **Horas:** después de elegir un día en el calendario (Kendo, `#calendar td[role=gridcell] a.k-link` con `data-value="2026/11/1"`, donde **el mes empieza en 0**: 2026/11/1 es el 1 de diciembre), el sitio se quedó en "Cargando" y no hubo llamada útil en 25 s. **Las horas no se verificaron.**
+- **Inestabilidad:** las dos últimas visitas se quedaron en "Cargando" desde el primer clic, sin que llegara `manejadorEncontroTiposCliente`. Puede ser lentitud del sitio o un límite por visitas seguidas. Esto confirma la regla de tratar como falla cuando no llega una respuesta.
+
+**Decisión para la Tarea 8:** `intentarFecha` llega hasta `manejadorEncontroFechas` y devuelve las fechas con cupo (hasta 3) en texto legible. No elige día ni hora. Así se queda en el paso 2, más lejos del CAPTCHA, y hace menos clics.
