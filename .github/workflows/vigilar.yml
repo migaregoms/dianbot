@@ -57,3 +57,11 @@ jobs:
         run: gh api -X PUT "repos/$GITHUB_REPOSITORY/actions/workflows/vigilar.yml/enable"
         env:
           GH_TOKEN: ${{ github.token }}
+      - name: Avisar al vigilante
+        # Si GitHub deja de correr el bot, nadie aquí puede avisar: un vigilante externo (healthchecks.io) manda correo cuando dejan de llegar estos avisos.
+        if: env.MODO != 'prueba'
+        run: |
+          [ -z "$PING_URL" ] && exit 0
+          curl -fsS -m 10 --retry 3 -o /dev/null "$PING_URL" || echo "::warning::no se pudo avisar al vigilante"
+        env:
+          PING_URL: ${{ secrets.PING_URL }}

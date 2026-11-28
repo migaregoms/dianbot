@@ -28,6 +28,17 @@ En GitHub: *Settings → Secrets and variables → Actions*. Los correos y la co
 | `GMAIL_USER` | Gmail que envía los avisos |
 | `GMAIL_APP_PASSWORD` | Contraseña de aplicación de ese Gmail (16 letras; los espacios se quitan solos) |
 | `EMAIL_TO` | Correo que recibe los avisos |
+| `PING_URL` | Opcional. Dirección de aviso de un vigilante externo (ver abajo) |
+
+## Si el bot se detiene
+
+Si GitHub deja de correr el bot, el bot no puede avisar. Para cubrir ese caso, cada revisión real avisa a un vigilante externo gratis ([healthchecks.io](https://healthchecks.io)). Si los avisos dejan de llegar, el vigilante manda un correo.
+
+1. Crea una cuenta gratis en healthchecks.io con el correo que debe recibir la alerta.
+2. Crea un *check* con **Period 1 hora** y **Grace 2 horas**. GitHub atrasa o se salta corridas a menudo, y con menos margen llegarían falsas alarmas.
+3. Copia la dirección de aviso (`https://hc-ping.com/…`) y guárdala como secreto `PING_URL`.
+
+Las pruebas a mano (`prueba`) no avisan al vigilante, para que no tapen un reloj detenido. Si llega la alerta: *Actions → vigilar*. Si dice que el workflow está desactivado, actívalo y corre `normal` a mano.
 
 ## Probarlo a mano
 
