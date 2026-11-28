@@ -49,7 +49,7 @@ Cuando una corrida tarda más de 5 minutos, GitHub cancela la que espera en la c
 Si GitHub deja de correr el bot, el bot no puede avisar. Para cubrir ese caso, cada revisión real avisa a un vigilante externo gratis ([healthchecks.io](https://healthchecks.io)). Si los avisos dejan de llegar, el vigilante manda un correo.
 
 1. Crea una cuenta gratis en healthchecks.io con el correo que debe recibir la alerta.
-2. Crea un *check* con **Period 1 hora** y **Grace 2 horas**. GitHub atrasa o se salta corridas a menudo, y con menos margen llegarían falsas alarmas.
+2. Crea un *check* con **Period 30 minutos** y **Grace 1 hora**. Con el reloj externo hay una revisión cada 5 a 10 minutos, así que el margen alcanza para que no lleguen falsas alarmas.
 3. Copia la dirección de aviso (`https://hc-ping.com/…`) y guárdala como secreto `PING_URL`.
 
 Las pruebas a mano (`prueba`) no avisan al vigilante, para que no tapen un reloj detenido. Si llega la alerta: *Actions → vigilar*. Si dice que el workflow está desactivado, actívalo y corre `normal` a mano.
