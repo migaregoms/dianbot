@@ -27,6 +27,8 @@ jobs:
       MODO: ${{ inputs.modo || 'normal' }}
     steps:
       - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.ref }}   # punta de la rama: una corrida que esperó en la cola lee el estado que dejó la anterior
       - uses: actions/setup-node@v7
         with:
           node-version: 24
