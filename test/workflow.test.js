@@ -21,3 +21,7 @@ test('aviso al vigilante externo tras cada revisión real', () => {
   assert.match(p, /\[ -z "\$PING_URL" \] && exit 0/, 'sin el secreto no hace nada');
   assert.match(p, /curl [^\n]*-m \d+[^\n]*"\$PING_URL" \|\|/, 'con límite de tiempo y sin volver roja la corrida');
 });
+
+// cron-job.org lanza el workflow cada 5 min (el reloj de GitHub casi no corre): si la petición llega sin modo, no debe mandar un [PRUEBA] cada 5 min.
+test('workflow_dispatch sin modo corre normal', () =>
+  assert.match(wf, /modo:\n(?:\s+\w+:.*\n)*?\s+default: normal\n/));

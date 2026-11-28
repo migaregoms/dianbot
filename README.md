@@ -30,6 +30,20 @@ En GitHub: *Settings → Secrets and variables → Actions*. Los correos y la co
 | `EMAIL_TO` | Correo que recibe los avisos |
 | `PING_URL` | Opcional. Dirección de aviso de un vigilante externo (ver abajo) |
 
+## Reloj externo (cron-job.org)
+
+El reloj de GitHub (`schedule`) se salta la mayoría de las corridas: el 2026-11-28 hizo 1 de unas 130 en 11 horas. Por eso [cron-job.org](https://cron-job.org) (gratis) lanza el workflow cada 5 minutos por la API. Si no se le pasa un modo, el workflow corre en `normal`.
+
+1. En GitHub, crea un *fine-grained token* que solo vea este repo y tenga el permiso **Actions: Read and write**.
+2. En cron-job.org, crea un trabajo cada 5 minutos con:
+   - URL: `https://api.github.com/repos/<dueño>/<repo>/actions/workflows/vigilar.yml/dispatches`
+   - Método: `POST`
+   - Cabeceras: `Authorization: Bearer <token>`, `Accept: application/vnd.github+json`, `X-GitHub-Api-Version: 2022-11-28`
+   - Cuerpo: `{"ref":"main","inputs":{"modo":"normal"}}`
+3. Activa los avisos de falla de cron-job.org. Así te enteras si el token vence.
+
+Cuando una corrida tarda más de 5 minutos, GitHub cancela la que espera en la cola. Es normal y no manda correo.
+
 ## Si el bot se detiene
 
 Si GitHub deja de correr el bot, el bot no puede avisar. Para cubrir ese caso, cada revisión real avisa a un vigilante externo gratis ([healthchecks.io](https://healthchecks.io)). Si los avisos dejan de llegar, el vigilante manda un correo.

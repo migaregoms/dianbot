@@ -3,13 +3,13 @@ name: vigilar
 on:
   schedule:
     - cron: '2-59/5 * * * *'   # cada 5 min, desfasado del inicio de la hora (el latido lo decide el estado)
-  workflow_dispatch:
+  workflow_dispatch:           # también lo lanza cron-job.org cada 5 min, porque GitHub se salta casi todo el schedule
     inputs:
       modo:
-        description: 'prueba (Aduanas), normal o latido'
+        description: 'normal, prueba (Aduanas) o latido'
         type: choice
-        options: [prueba, normal, latido]
-        default: prueba
+        options: [normal, prueba, latido]
+        default: normal
 
 permissions:
   contents: write   # guardar estado/estado.json
