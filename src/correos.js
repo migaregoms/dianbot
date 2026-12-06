@@ -49,7 +49,7 @@ export const redactar = (evento, { modo, ahora, urlCorrida }) => {
       break;
     case 'latido':
       lineas = [
-        'El bot sigue revisando la DIAN cada 5 minutos.',
+        'El bot sigue revisando la DIAN cada 5 minutos, en días hábiles de 6:00 a. m. a 6:00 p. m. (hora de Bogotá).',
         ...describir(evento.resultado),
         ...(evento.fallandoDesde ? [`Fallando desde: ${hora(evento.fallandoDesde)}`] : []),
       ];

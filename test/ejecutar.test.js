@@ -72,6 +72,18 @@ test('modo prueba el lunes: sin latido', async () => {
   const b = base({ modo: 'prueba', ahora: () => new Date('2026-11-30T12:30:00Z') }); const r = await ejecutar(b.args);
   assert.equal(r.latido, false);
 });
+test('modo normal en día no hábil: no revisa, no envía y no guarda', async () => {
+  const b = base({ ahora: () => new Date('2026-12-08T15:00:00Z') }); const r = await ejecutar(b.args);   // martes festivo
+  assert.equal(b.llamadas.length, 0); assert.deepEqual(b.enviados, []);
+  assert.equal(r.guardar, false); assert.equal(r.codigoSalida, 0); assert.equal(r.latido, false);
+  assert.match(r.resumen, /no es día hábil/);
+});
+test('prueba y latido corren también en días no hábiles', async () => {
+  for (const modo of ['prueba', 'latido']) {
+    const b = base({ modo, ahora: () => new Date('2026-12-06T15:00:00Z') }); await ejecutar(b.args);   // domingo
+    assert.equal(b.llamadas.length, 1, modo);
+  }
+});
 test('buscarFechaPara: solo el primer principal nuevo', async () => {
   const visto = base({ estado: { ...estadoInicial(), tramites_vistos: [P.nombre] } }); await ejecutar(visto.args);
   assert.equal(visto.llamadas[0].opciones.buscarFechaPara([P, R]), null);

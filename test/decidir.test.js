@@ -43,6 +43,17 @@ test('falla: alerta a la hora, una sola vez', () => {
   assert.equal(x.estado.alerta_falla_enviada, true);
   assert.deepEqual(decidir(x.estado, falla, min(65), normal).eventos, []);
 });
+test('falla que viene de otro día: la hora se cuenta desde hoy (no hay revisiones de noche ni en fin de semana)', () => {
+  const viernes = new Date('2026-12-04T22:55:00Z');      // viernes 5:55 p. m. en Bogotá
+  const lunes = new Date('2026-12-07T11:00:00Z');        // lunes 6:00 a. m.
+  let x = decidir({ ...ini, fallando_desde: viernes.toISOString() }, falla, lunes, normal);
+  assert.deepEqual(x.eventos, []); assert.equal(x.estado.fallando_desde, lunes.toISOString());
+  x = decidir(x.estado, falla, new Date('2026-12-07T12:00:00Z'), normal);
+  assert.deepEqual(tipos(x), ['falla']);
+  x = decidir({ ...ini, fallando_desde: viernes.toISOString(), alerta_falla_enviada: true }, falla, lunes, normal);
+  assert.equal(x.estado.fallando_desde, viernes.toISOString(), 'si ya avisó, sigue contando desde el viernes y no repite');
+  assert.deepEqual(x.eventos, []);
+});
 test('la falla no borra lo visto', () => {
   const x = decidir({ ...ini, tramites_vistos: [P.nombre] }, falla, T0, normal);
   assert.deepEqual(x.estado.tramites_vistos, [P.nombre]);
@@ -78,6 +89,11 @@ test('tocaLatido: lunes desde las 7:00 de Bogotá', () => {
   assert.equal(tocaLatido(null, new Date('2026-12-01T03:00:00Z')), true);       // lunes 22:00 en Bogotá
   assert.equal(tocaLatido(null, new Date('2026-12-01T12:30:00Z')), false);      // martes
   assert.equal(tocaLatido(null, T0), false);                                    // jueves
+});
+test('tocaLatido: si el lunes es festivo, el martes', () => {
+  assert.equal(tocaLatido(null, new Date('2027-01-11T12:30:00Z')), false);      // lunes festivo (Reyes)
+  assert.equal(tocaLatido(null, new Date('2027-01-12T12:30:00Z')), true);       // martes 7:30
+  assert.equal(tocaLatido(null, new Date('2027-01-12T11:55:00Z')), false);      // martes 6:55
 });
 test('tocaLatido: una vez por semana', () => {
   const lunes = new Date('2026-11-30T12:30:00Z');

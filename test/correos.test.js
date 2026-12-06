@@ -41,7 +41,7 @@ test('modo prueba: prefijo y ruta de Aduanas', () => {
   tiene(c.texto, 'Persona natural → Videoatención → Aduanas');
 });
 test('latido y resumen describen el resultado', () => {
-  tiene(redactar({ tipo: 'latido', resultado: ok(), fallandoDesde: null }, ctx).texto, '0 trámite(s)');
+  tiene(redactar({ tipo: 'latido', resultado: ok(), fallandoDesde: null }, ctx).texto, '0 trámite(s)', 'días hábiles de 6:00 a. m. a 6:00 p. m.');
   tiene(redactar({ tipo: 'latido', resultado: { ok: false, error: 'x' }, fallandoDesde: '2026-11-26T23:00:00.000Z' }, ctx).texto,
     'No se pudo revisar: x', 'Fallando desde', '18:00');
   tiene(redactar({ tipo: 'resumen', resultado: ok(ADUANAS) }, { ...ctx, modo: 'prueba' }).texto, '1 trámite(s)', ADUANAS.nombre);

@@ -11,5 +11,5 @@ export const ESPERA_REINTENTO_MS = 45_000;
 export const LIMITE_REVISION_MS = 210_000;   // el 2026-11-27 la página tardó ~55 s y cada clic ~20–36 s
 export const LIMITE_LLAMADA_MS = 60_000;     // espera de cada respuesta de ValidadorValidar tras un clic
 export const LIMITE_FECHA_MS = 60_000;
-export const LATIDO_HORA_BOGOTA = 7;   // lunes desde las 7:00 a. m.
+export const LATIDO_HORA_BOGOTA = 7;   // primer día hábil de la semana desde las 7:00 a. m.
 export const BOGOTA_UTC_OFFSET_MS = -5 * 3_600_000;   // Colombia no tiene horario de verano

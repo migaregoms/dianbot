@@ -15,7 +15,7 @@ El usuario quiere **un correo apenas aparezca la cita**, para entrar y reservar 
 ## 2. Metas, no metas y anti-metas
 
 **Metas**
-1. Revisar la página cada 5 minutos, con el reloj de GitHub Actions y sin garantía de puntualidad.
+1. Revisar la página cada 5 minutos en días hábiles de 6:00 a. m. a 6:00 p. m. (hora de Bogotá), sin garantía de puntualidad (ver 5.6).
 2. Mandar un correo cuando aparezca el trámite de vehículos eléctricos o híbridos de Bogotá.
 3. Mandar un correo de respaldo cuando aparezca **cualquier** trámite en Videoatención → Devoluciones.
 4. Si se puede ver sin pasar el CAPTCHA, poner en el correo la fecha y hora más cercanas. Si no se puede, el correo sale igual.
@@ -118,7 +118,7 @@ El estado es un archivo JSON del repositorio (p. ej. `estado/estado.json`):
 Reglas:
 - Revisión exitosa: cada nombre que esté ahora y no estuviera en `tramites_vistos` genera aviso. El principal tiene prioridad: si hay principal y respaldo nuevos a la vez, sale **un solo correo** que los menciona todos. Si un trámite desaparece y vuelve, se avisa de nuevo.
 - Revisión exitosa con `alerta_falla_enviada = sí`: mandar correo "el bot volvió a funcionar" y limpiar la falla.
-- Falla: si `fallando_desde` está vacío, poner la hora actual. Si ya pasó **1 hora** y no se ha alertado, mandar alerta y marcar `alerta_falla_enviada`. La lista vista **no se toca** en una falla.
+- Falla: si `fallando_desde` está vacío, poner la hora actual. Si ya pasó **1 hora** y no se ha alertado, mandar alerta y marcar `alerta_falla_enviada`. La lista vista **no se toca** en una falla. Si `fallando_desde` es de otro día y aún no se alertó, se cuenta desde la hora actual: de noche y en fines de semana no hay revisiones (5.6), así que una falla suelta al cierre no debe dar alerta al abrir.
 - **Si falla el envío de un correo**, el estado no se guarda (así la próxima corrida reintenta) y el job termina **en error**, para que GitHub mande su propia notificación.
 - **Commit solo cuando el estado cambia.** No hacer un commit por corrida: una caída produce como mucho 3 commits (empieza, alerta y se recupera).
 - Las fallas de la DIAN **no** marcan el job como fallido. Si lo hicieran, GitHub mandaría un correo cada 5 minutos.
@@ -141,8 +141,10 @@ El cuerpo lleva: nombres de trámites nuevos; fecha y hora si se obtuvo; enlace 
 
 ### 5.6 Reloj, latido y keepalive
 
-- `schedule: '2-59/5 * * * *'` para la revisión.
-- `schedule` semanal (lunes 7:00 a. m. de Bogotá = `0 12 * * 1` UTC): manda el correo "sigo activo" con el estado actual y la hora de la última revisión exitosa, y además hace de **keepalive**.
+- **Horario (decidido por el usuario el 2026-12-06):** solo días hábiles de Colombia, de 6:00 a. m. a 6:00 p. m. (hora de Bogotá), cada 5 minutos. La DIAN no abre citas en fines de semana ni festivos. El 2026-12-02 apareció un trámite de Cali a las 3:12 p. m. y duró 3 minutos.
+- Festivos: se calculan (Ley 51 de 1983 y Ley 2578 de 2026, Virgen de Chiquinquirá), sin listas que actualizar cada año. Un paso del workflow, antes de instalar nada (ni siquiera Node), decide si hoy es hábil; si no, la corrida `normal` termina en segundos y solo avisa al vigilante. El código hace la misma revisión en `normal`, así que también la cumple el Plan B sin el workflow. `prueba` y `latido` corren cualquier día.
+- El reloj real es cron-job.org (lunes a viernes, 6:00 a 17:55, zona `America/Bogota`), porque el `schedule` de GitHub se salta casi todo. El `schedule` queda de respaldo: `2-57/5 11-22 * * 1-5` (UTC).
+- Correo "sigo activo": el primer día hábil de la semana (lunes, o martes si el lunes es festivo) desde las 7:00 a. m. Lo manda la primera revisión normal que cumpla, y además hace de **keepalive**.
 - `workflow_dispatch` con una entrada `modo` (`normal` / `prueba`).
 - `concurrency` para que dos corridas no se pisen.
 - Guardar el estado necesita permiso `contents: write`.
@@ -166,7 +168,7 @@ El cuerpo lleva: nombres de trámites nuevos; fecha y hora si se obtuvo; enlace 
 ## 8. Decisiones del usuario
 
 - Enfoque A (navegador automático) en GitHub Actions, repositorio público de `migaregoms`.
-- Revisión cada 5 minutos.
+- Revisión cada 5 minutos; desde el 2026-12-06, solo días hábiles de 6:00 a. m. a 6:00 p. m.
 - Solo avisa, no reserva.
 - Ciudad: Bogotá. Correos de envío y destino definidos (se guardan como secretos).
 

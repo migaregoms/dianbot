@@ -25,3 +25,16 @@ test('aviso al vigilante externo tras cada revisión real', () => {
 // cron-job.org lanza el workflow cada 5 min (el reloj de GitHub casi no corre): si la petición llega sin modo, no debe mandar un [PRUEBA] cada 5 min.
 test('workflow_dispatch sin modo corre normal', () =>
   assert.match(wf, /modo:\n(?:\s+\w+:.*\n)*?\s+default: normal\n/));
+test('reloj de GitHub de respaldo: días de semana de 6:00 a 17:55 de Bogotá (11 a 22 UTC)', () =>
+  assert.match(wf, /- cron: '2-57\/5 11-22 \* \* 1-5'/));
+test('fuera de día hábil no instala ni revisa la DIAN', () => {
+  const dia = paso(/id: dia\n/);
+  assert.ok(dia > paso(/uses: actions\/checkout/) && dia < paso(/uses: actions\/setup-node/), 'decide antes de instalar Node y dependencias');
+  assert.match(pasos[dia], /if: env\.MODO == 'normal'/, 'una prueba o un latido a mano corren cualquier día');
+  assert.match(pasos[dia], /run: node src\/habil\.js/);
+  for (const re of [/uses: actions\/setup-node/, /run: npm ci/, /playwright install/, /name: Revisar la DIAN/, /name: Guardar estado/]) {
+    assert.match(pasos[paso(re)], /if: .*steps\.dia\.outputs\.habil != 'false'/, `${re} se salta en días no hábiles`);
+  }
+});
+test('el vigilante recibe aviso también en festivos', () =>
+  assert.match(pasos[paso(/PING_URL/)], /\n\s+if: env\.MODO != 'prueba'\n/));
