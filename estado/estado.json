@@ -1,15 +1,10 @@
 {
   "tramites_vistos": [
-    "\"Bogotá - Solicitud de devolución y/o compensación Vehículos eléctricos o Híbridos persona natural\"",
-    "\"Manizales - Solicitud de devolución y/o compensación vehículos eléctricos o híbridos\"",
-    "“Bucaramanga - Solicitud de devolución y/o compensación Vehículos eléctricos o Híbridos persona natural”",
     "“Cali - Solicitud de devolución y/o compensación Vehículos eléctricos o Híbridos persona natural”",
-    "“Medellín - Solicitud de devolución y/o compensación Vehículos eléctricos o Híbridos persona natural”",
-    "Bogotá \"Solicitud de devolución y/o compensación persona natural\".",
     "Bucaramanga “Solicitud de devolución y/o compensación persona natural”.",
     "Cali “Solicitud de devolución y/o compensación persona natural”."
   ],
-  "fallando_desde": "2026-12-07T15:07:53.097Z",
+  "fallando_desde": null,
   "alerta_falla_enviada": false,
   "ultimo_latido": "2026-12-07T12:01:40.066Z"
 }
