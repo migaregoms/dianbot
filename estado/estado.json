@@ -1,7 +1,5 @@
 {
-  "tramites_vistos": [
-    "\"Manizales - Solicitud de devolución y/o compensación vehículos eléctricos o híbridos\""
-  ],
+  "tramites_vistos": [],
   "fallando_desde": null,
   "alerta_falla_enviada": false,
   "ultimo_latido": "2026-12-07T12:01:40.066Z"
