@@ -1,5 +1,9 @@
 {
-  "tramites_vistos": [],
+  "tramites_vistos": [
+    "“Cali - Solicitud de devolución y/o compensación Vehículos eléctricos o Híbridos persona natural”",
+    "Bucaramanga “Solicitud de devolución y/o compensación persona natural”.",
+    "Cali “Solicitud de devolución y/o compensación persona natural”."
+  ],
   "fallando_desde": null,
   "alerta_falla_enviada": false,
   "ultimo_latido": "2026-12-07T12:01:40.066Z"
